@@ -1,0 +1,91 @@
+f (!LocalPlayer) return;
+    if (LocalPlayer == ClosestEnemy) return;
+    if (get_IsDieing(LocalPlayer)) return;
+    if (!Camera_main()) return;
+    void* GetHeadCollider = Player_GetHeadCollider(ClosestEnemy);
+    void* GetHeadCollider2 = Player_GetHeadCollider(LocalPlayer);
+    if (!GetHeadCollider || !GetHeadCollider2) return;
+    void* HitObjectInfo = *(void**)((uint64_t)LocalPlayer + offset_GEGFCFDGGGP);
+    if (!HitObjectInfo) return;
+    if(HitObjectInfo != nullptr){
+        void* WeaponOnHand = GetWeaponOnHand(LocalPlayer);
+        if (WeaponOnHand != NULL) {
+            int baseDamage = *(int*)((uintptr_t)WeaponOnHand + offset_BaseDamage);
+            int weaponID = GetWeapon(WeaponOnHand);
+            void* Class_message_DamageInfo_c = Classdamageinfo;
+            if (!Class_message_DamageInfo_c) return;
+            auto DamageInfo = (DamageInfo2_o*)((void* (*)(void*))(BNJIPPIIMDF1616))(Class_message_DamageInfo_c);
+            if (!DamageInfo) return;
+            Save::DamageInfo = DamageInfo;
+            if (Save::DamageInfo == nullptr) return;
+            write_int(Save::DamageInfo, 0x14, 1);
+            write_int(Save::DamageInfo, 0x10, baseDamage);
+            write_ptr(Save::DamageInfo, 0x40, WeaponOnHand);
+            write_int(Save::DamageInfo, 0x48, weaponID);    
+            void* damagerWeaponDynamicInfo = reinterpret_cast<void*>(getRealOffset(0x35b892c));
+            if (damagerWeaponDynamicInfo == nullptr) return;
+            void *damagerDynamicInfo;
+            if (isHideDamage) {
+                damagerDynamicInfo = damagerWeaponDynamicInfo;
+            } else {
+                damagerDynamicInfo = nullptr;
+            }
+            Vector3 firePos = GetHeadPosition(LocalPlayer);
+            Vector3 hitPos = GetHeadPosition(ClosestEnemy);
+            void* getObject = get_gameObject(GetHeadCollider);
+            if(getObject == nullptr) return;
+            *(void**)((uintptr_t)HitObjectInfo + offset_JMKMBNIBFNA) = getObject;
+            *(void**)((uintptr_t)HitObjectInfo + offset_GHACJPMCEDK) = GetHeadCollider;
+            void* GetAiming = GKHECDLGAJA(LocalPlayer, *(void**)((uint64_t)LocalPlayer + offset_GEGFCFDGGGP));
+            if (GetAiming == nullptr) return;
+            monoList<float*>* CheckParametros = LCLHHHKFCFP(WeaponOnHand, GetAiming, GetHeadCollider, false, NULL);
+            PlayerID PlayerID2 = *(PlayerID*)((uintptr_t)LocalPlayer + offset_KFMGKCJMCAM);
+            if (CheckParametros && isEnemyInRangeWeapon(LocalPlayer, ClosestEnemy, WeaponOnHand)) {
+                StartFiring(LocalPlayer, WeaponOnHand);     
+                StartWholeBodyFiring(LocalPlayer, WeaponOnHand);    
+                TakeDamage(ClosestEnemy, baseDamage, PlayerID2, (DamageInfo2_o*)Save::DamageInfo, weaponID, firePos, hitPos, CheckParametros, damagerDynamicInfo,0);
+                StopFire(LocalPlayer,WeaponOnHand);
+                Syns_SwapWeapon(LocalPlayer);
+            }
+        }
+    }
+}
+
+int AutoKill_Mode = 0;
+
+long long lastShotTime_AutoKill = 0;
+
+int Delay_AutoKill = 20;  // Delay AutoKill Mode 2 
+
+void AutoKill_Logic() {
+    if (Active && AimKill1) {
+        void* match = Curent_Match();
+        if (!match) return;
+    
+        void* local = GetLocalPlayer(match);
+        if (!local) return;
+    
+        if (get_IsDieing(local)) return;
+        if (!Camera_main()) return;
+    
+        long long currentTime = GetTimeMS();
+    
+        void* closestEnemy = EnemyVisible(match);
+        void* enemynear = EnemySlientAim();
+    
+        void* WeaponOnHand = GetWeaponOnHand(local);
+    
+        MyDictionary* players = *(MyDictionary**)((long)match + ListPlayer);
+        if (!players || !players->entries) return;
+    
+        int count = players->count;
+
+        for (int i = 0; i < count; i++) {
+            DictionaryEntry entry = players->entries->vector[i];
+            if (entry.hashCode < 0) continue;
+            
+            void* enemy = entry.value;
+            if (!enemy) continue;   
+        
+            if (!enemy || enemy == local) continue;
+            if (get_isLocalTeam(enemy)) continue;
