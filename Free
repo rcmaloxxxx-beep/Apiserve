@@ -1,0 +1,30 @@
+if (ignoreEnemyBot && get_IsClientBot(enemy)) continue;
+            if (get_IsDieing(enemy)) continue;
+            if (get_MaxHP(enemy) <= 0) continue;
+            if (!get_isVisible(enemy)) continue;
+        
+            if (checkVisible2 && !Visible_Check(enemy)) continue;
+        
+            if (!WeaponOnHand) continue;
+        
+            // Mode 1 : Normal AimKill
+            if (AutoKill_Mode == 0) {
+                StartTakeDamage(closestEnemy);
+            }
+        
+            // Mode 2 : Yuim AimKill 
+            else if (AutoKill_Mode == 2) {
+                if (currentTime - lastShotTime_AutoKill >= Delay_AutoKill) {
+                    StartAimKillFast(enemy);
+                    lastShotTime_AutoKill = currentTime;
+                    break;
+                }
+            }
+        
+            // Mode 3 : Yuim AimKill No Delay
+            else if (AutoKill_Mode == 1) {
+                StartAimKillFast(closestEnemy);
+            }
+        }
+    }
+}
